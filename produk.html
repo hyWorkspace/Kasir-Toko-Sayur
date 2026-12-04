@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Data Sayur</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>🥬 Data Sayur</h1>
+        <button onclick="logoutKasir()" type="button">Logout</button>
+      </div>
+
+      <div class="nav">
+        <a href="index.html">Kasir</a>
+        <a href="produk.html">Data Sayur</a>
+        <a href="riwayat.html">Riwayat Transaksi</a>
+      </div>
+
+      <div class="card">
+        <div id="pesan" class="alert alert-danger" style="display: none"></div>
+
+        <a href="tambah.html" class="btn btn-primary">+ Tambah Sayur</a>
+
+        <br /><br />
+
+        <table>
+          <thead>
+            <tr>
+              <th>No</th>
+              <th>Nama</th>
+              <th>Kategori</th>
+              <th>Harga</th>
+              <th>Stok</th>
+              <th>Satuan</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody id="isi-tabel"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.0/dist/umd/supabase.min.js"></script>
+    <script src="config.js"></script>
+    <script src="auth.js"></script>
+    <script>
+      function tampilPesan(teks) {
+        var kotak = document.getElementById("pesan");
+        kotak.innerText = teks;
+        kotak.style.display = "block";
+      }
+
+      async function muatProduk() {
+        var hasil = await db
+          .from("produk")
+          .select("*")
+          .order("id", { ascending: false });
+
+        if (hasil.error) {
+          tampilPesan(hasil.error.message);
+          return;
+        }
+
+        var html = "";
+
+        for (var i = 0; i < hasil.data.length; i++) {
+          var p = hasil.data[i];
+
+          html +=
+            "<tr>" +
+            "<td>" +
+            (i + 1) +
+            "</td>" +
+            "<td>" +
+            esc(p.nama_produk) +
+            "</td>" +
+            "<td>" +
+            esc(p.kategori) +
+            "</td>" +
+            "<td>" +
+            rupiah(p.harga) +
+            "</td>" +
+            "<td>" +
+            p.stok +
+            "</td>" +
+            "<td>" +
+            esc(p.satuan) +
+            "</td>" +
+            "<td>" +
+            '<a href="edit.html?id=' +
+            p.id +
+            '" class="btn btn-warning">Edit</a> ' +
+            '<button class="btn btn-danger" onclick="hapus(' +
+            p.id +
+            ')">Hapus</button>' +
+            "</td>" +
+            "</tr>";
+        }
+
+        document.getElementById("isi-tabel").innerHTML = html;
+      }
+
+      async function hapus(id) {
+        if (!confirm("Hapus produk ini?")) {
+          return;
+        }
+
+        var hasil = await db.from("produk").delete().eq("id", id);
+
+        if (hasil.error) {
+          // kode 23503 = produk masih dipakai di tabel detail_transaksi
+          if (hasil.error.code === "23503") {
+            tampilPesan(
+              "Produk tidak dapat dihapus karena sudah digunakan dalam transaksi.",
+            );
+          } else {
+            tampilPesan(hasil.error.message);
+          }
+          return;
+        }
+
+        muatProduk();
+      }
+
+      async function mulaiHalaman() {
+        var user = await wajibLogin();
+
+        // Jika belum login, hentikan proses
+        if (!user) {
+          return;
+        }
+
+        // Jika sudah login, tampilkan data produk
+        muatProduk();
+      }
+
+      // Jalankan pemeriksaan login
+      mulaiHalaman();
+    </script>
+  </body>
+</html>
