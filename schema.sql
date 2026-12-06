@@ -88,25 +88,7 @@ CREATE TABLE public.detail_transaksi (
 
 
 -- =========================================================
--- 5. INDEX DATABASE
--- =========================================================
--- Membantu pencarian transaksi dan detail transaksi.
-
-CREATE INDEX idx_transaksi_kasir_id
-ON public.transaksi(kasir_id);
-
-CREATE INDEX idx_transaksi_tanggal
-ON public.transaksi(tanggal);
-
-CREATE INDEX idx_detail_transaksi_transaksi_id
-ON public.detail_transaksi(transaksi_id);
-
-CREATE INDEX idx_detail_transaksi_produk_id
-ON public.detail_transaksi(produk_id);
-
-
--- =========================================================
--- 6. ROW LEVEL SECURITY (RLS)
+-- 7. ROW LEVEL SECURITY (RLS)
 -- =========================================================
 
 ALTER TABLE public.produk ENABLE ROW LEVEL SECURITY;
@@ -116,7 +98,7 @@ ALTER TABLE public.detail_transaksi ENABLE ROW LEVEL SECURITY;
 
 
 -- =========================================================
--- 7. HAK AKSES DATABASE
+-- 8. HAK AKSES DATABASE
 -- =========================================================
 
 -- Mengizinkan role authenticated menggunakan schema public.
@@ -147,7 +129,7 @@ REVOKE ALL ON TABLE public.detail_transaksi FROM anon;
 
 
 -- =========================================================
--- 8. POLICY TABEL PRODUK
+-- 9. POLICY TABEL PRODUK
 -- =========================================================
 -- Semua kasir yang sudah login dapat melihat dan mengelola
 -- katalog produk bersama.
@@ -182,7 +164,7 @@ USING (true);
 
 
 -- =========================================================
--- 9. POLICY TABEL PROFIL KASIR
+-- 10. POLICY TABEL PROFIL KASIR
 -- =========================================================
 -- Kasir hanya dapat membaca profil miliknya sendiri.
 
@@ -194,7 +176,7 @@ USING (id = (SELECT auth.uid()));
 
 
 -- =========================================================
--- 10. POLICY TABEL TRANSAKSI
+-- 11. POLICY TABEL TRANSAKSI
 -- =========================================================
 -- Kasir hanya dapat melihat transaksi miliknya sendiri.
 
@@ -206,7 +188,7 @@ USING (kasir_id = (SELECT auth.uid()));
 
 
 -- =========================================================
--- 11. POLICY TABEL DETAIL TRANSAKSI
+-- 12. POLICY TABEL DETAIL TRANSAKSI
 -- =========================================================
 -- Detail transaksi hanya dapat dibaca jika transaksi
 -- induknya dimiliki oleh kasir yang sedang login.
@@ -226,7 +208,7 @@ USING (
 
 
 -- =========================================================
--- 12. FUNCTION SIMPAN TRANSAKSI
+-- 13. FUNCTION SIMPAN TRANSAKSI
 -- =========================================================
 -- Function ini digunakan oleh aplikasi untuk:
 -- 1. Memastikan kasir sudah login.
@@ -425,7 +407,7 @@ $function$;
 
 
 -- =========================================================
--- 13. HAK AKSES FUNCTION
+-- 14. HAK AKSES FUNCTION
 -- =========================================================
 -- Hanya pengguna yang sudah login yang dapat
 -- menjalankan function simpan_transaksi.
@@ -440,7 +422,7 @@ TO authenticated;
 
 
 -- =========================================================
--- 14. DATA CONTOH (OPSIONAL)
+-- 15. DATA CONTOH (OPSIONAL)
 -- =========================================================
 -- Hapus tanda komentar jika ingin memasukkan data contoh.
 
